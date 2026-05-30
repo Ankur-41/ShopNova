@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopNova - Create Account</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=swap" rel="stylesheet">
+
+    <style>
+        /* COLOR THEME VARIABLES (Ensures your page styles actually display) */
+        :root {
+            --surface: #f4f6f8;
+            --primary: #1a252c;
+            --primary-dark: #0d1418;
+            --accent: #f5a623;
+            --accent-dark: #d48c16;
+            --text-main: #333333;
+            --text-muted: #777777;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--surface);
+        }
+
+        .register-wrapper {
+            min-height: 100vh; /* Scaled to 100vh so it frames perfectly on standalone screens */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .register-card {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            border-top: 5px solid var(--accent);
+        }
+
+        .register-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .register-logo span {
+            color: var(--accent);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #cfd8dc;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 0.2rem rgba(245,166,35,.2);
+            outline: none;
+        }
+
+        .register-btn {
+            background: var(--accent);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            transition: .2s;
+        }
+
+        .register-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .login-link {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .login-link:hover {
+            color: var(--accent-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-wrapper">
+        <div class="register-card">
+
+            <div class="register-logo">
+                Shop<span>Nova</span>
+            </div>
+
+            <h3 class="fw-bold mb-4">
+                Create Account
+            </h3>
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+            
+                <!-- Full Name -->
+                <div class="mb-3">
+            
+                    {{ form.username.label(class="form-label") }}
+            
+                    {{ form.username(
+                        class="form-control",
+                        placeholder="Enter your full name"
+                    ) }}
+            
+                    {% for error in form.username.errors %}
+                        <small class="text-danger">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+            
+                </div>
+            
+                <!-- Email -->
+                <div class="mb-3">
+            
+                    {{ form.email.label(class="form-label") }}
+            
+                    {{ form.email(
+                        class="form-control",
+                        placeholder="Enter your email"
+                    ) }}
+            
+                    {% for error in form.email.errors %}
+                        <small class="text-danger">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+            
+                </div>
+            
+                <!-- Password -->
+                <div class="mb-3">
+            
+                    {{ form.password.label(class="form-label") }}
+            
+                    {{ form.password(
+                        class="form-control",
+                        placeholder="Create password"
+                    ) }}
+            
+                    {% for error in form.password.errors %}
+                        <small class="text-danger">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+            
+                </div>
+            
+                <!-- Confirm Password -->
+                <div class="mb-3">
+            
+                    {{ form.cnf_password.label(class="form-label") }}
+            
+                    {{ form.cnf_password(
+                        class="form-control",
+                        placeholder="Confirm password"
+                    ) }}
+            
+                    {% for error in form.cnf_password.errors %}
+                        <small class="text-danger">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+            
+                </div>
+            
+                {{ form.submit(
+                    class="register-btn"
+                ) }}
+            
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                Already have an account?
+                <a href="{{ url_for('login') }}" class="login-link">Sign In</a>
+            </p>
+
+        </div>
+    </div>
+
+</body>
+</html>

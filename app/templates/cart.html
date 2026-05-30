@@ -1,0 +1,623 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    /* ── CART ITEM CARD ─────────────────────────────────────────── */
+    .cart-item {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid rgba(13,61,79,.07);
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        display: flex;
+        gap: 0;
+        transition: box-shadow .2s;
+        animation: fadeUp .3s ease both;
+    }
+    .cart-item:hover { box-shadow: 0 6px 20px rgba(13,61,79,.12); }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Image */
+    .ci-img-col {
+        flex: 0 0 160px;
+        width: 160px;
+        min-height: 160px;
+        background: #f7fafb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 10px 0 0 10px;
+    }
+    .ci-img-col img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 14px;
+        transition: transform .3s;
+    }
+    .cart-item:hover .ci-img-col img { transform: scale(1.04); }
+
+    /* Details */
+    .ci-details {
+        flex: 1;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border-right: 1px solid #eef3f5;
+    }
+
+    .ci-brand {
+        font-size: 0.7rem;
+        color: var(--primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .ci-title {
+        font-size: 0.97rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    .ci-desc {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .ci-stock {
+        font-size: 0.78rem;
+        color: #1a7a40;
+        font-weight: 600;
+    }
+
+    /* Quantity controls */
+    .qty-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid #c5dde5;
+        border-radius: 6px;
+        overflow: hidden;
+        width: fit-content;
+        margin-top: 4px;
+    }
+    .qty-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: #f0f4f5;
+        color: var(--primary);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 26px;
+        font-weight: 500;
+        line-height: 0;
+
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .qty-btn span {
+        position: relative;
+        top: -1px;
+    }
+    .qty-btn:hover { background: #dce8ec; }
+    .qty-input {
+        width: 44px;
+        height: 32px;
+        border: none;
+        border-left: 1px solid #c5dde5;
+        border-right: 1px solid #c5dde5;
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        background: #fff;
+    }
+    .qty-input:focus { outline: none; }
+
+    .ci-actions {
+        display: flex;
+        gap: 14px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+    }
+    .ci-action-btn {
+        background: none;
+        border: none;
+        font-size: 0.78rem;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: color .15s;
+    }
+    .ci-action-btn.delete { color: #c0392b; }
+    .ci-action-btn.delete:hover { color: #922b21; }
+    .ci-action-btn.save { color: var(--primary); }
+    .ci-action-btn.save:hover { color: var(--primary-dark); }
+
+    /* Price col */
+    .ci-price-col {
+        flex: 0 0 160px;
+        width: 160px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 4px;
+    }
+    .ci-price-main {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+    }
+    .ci-price-mrp {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+    .ci-price-mrp span { text-decoration: line-through; }
+    .ci-price-off { font-size: 0.75rem; font-weight: 700; color: #c0392b; }
+    .ci-price-each { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── ORDER SUMMARY ──────────────────────────────────────────── */
+    .order-summary {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid rgba(13,61,79,.07);
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        padding: 22px;
+        position: sticky;
+        top: 80px;
+    }
+    .order-summary h5 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        color: var(--primary-dark);
+        font-size: 1rem;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #eef3f5;
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        margin-bottom: 10px;
+    }
+    .summary-row.total {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--primary-dark);
+        padding-top: 12px;
+        margin-top: 4px;
+        border-top: 1px solid #eef3f5;
+    }
+    .summary-row .saving { color: #1a7a40; font-weight: 600; }
+    .summary-row .free { color: #1a7a40; font-weight: 600; }
+
+    .btn-checkout {
+        width: 100%;
+        background: var(--accent);
+        border: none;
+        color: var(--primary-dark);
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 12px 0;
+        border-radius: 22px;
+        cursor: pointer;
+        transition: background .2s, transform .15s;
+        margin-top: 16px;
+    }
+    .btn-checkout:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+    .secure-badge {
+        text-align: center;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 10px;
+    }
+    .secure-badge i { color: #1a7a40; }
+
+    /* Promo code */
+    .promo-wrap {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+    }
+    .promo-input {
+        flex: 1;
+        border: 1px solid #c5dde5;
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: 0.82rem;
+        color: var(--text-main);
+    }
+    .promo-input:focus { outline: 2px solid var(--primary); }
+    .promo-btn {
+        background: var(--primary);
+        border: none;
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background .15s;
+    }
+    .promo-btn:hover { background: var(--primary-dark); }
+
+    /* ── EMPTY CART ─────────────────────────────────────────────── */
+    .empty-cart {
+        background: #fff;
+        border-radius: 12px;
+        padding: 60px 30px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .empty-cart i { font-size: 4rem; color: #c5dde5; margin-bottom: 16px; display: block; }
+    .empty-cart h4 { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .empty-cart p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px; }
+    .btn-shop-now {
+        background: var(--accent);
+        border: none;
+        color: var(--primary-dark);
+        font-weight: 700;
+        padding: 10px 28px;
+        border-radius: 22px;
+        cursor: pointer;
+        font-size: 0.88rem;
+        transition: background .2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-shop-now:hover { background: var(--accent-dark); color: var(--primary-dark); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .cart-item { flex-wrap: wrap; }
+        .ci-img-col { flex: 0 0 100%; width: 100%; min-height: 180px; border-radius: 10px 10px 0 0; }
+        .ci-details { border-right: none; border-bottom: 1px solid #eef3f5; }
+        .ci-price-col { flex: 0 0 100%; width: 100%; flex-direction: row; align-items: center; justify-content: space-between; border-top: 1px solid #eef3f5; }
+    }
+</style>
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size:0.78rem; background:none; padding:0; margin:0;">
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('home') }}" style="color:var(--primary); text-decoration:none;">Home</a>
+            </li>
+            <li class="breadcrumb-item active" style="color:var(--text-muted);">Shopping Cart</li>
+        </ol>
+    </nav>
+
+    <h2 class="page-title mb-3">
+        Shopping Cart
+        <span style="font-size:0.82rem; font-weight:400; color:var(--text-muted); font-family:'DM Sans',sans-serif;">
+            ({{ cart_items | length }} item{% if cart_items | length != 1 %}s{% endif %})
+        </span>
+    </h2>
+
+    {% if cart_items and cart_items | length > 0 %}
+
+    <div class="row g-4 align-items-start">
+
+        <div class="col-lg-8">
+
+            <div class="d-flex align-items-center justify-content-between mb-3"
+                 style="background:#fff; border-radius:8px; padding:10px 16px; box-shadow:0 1px 6px rgba(0,0,0,.05);">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="selectAll"
+                           style="accent-color: var(--primary);" checked>
+                    <label class="form-check-label" for="selectAll"
+                           style="font-size:0.85rem; font-weight:600; color:var(--primary-dark);">
+                        Select all items
+                    </label>
+                </div>
+                <!-- <button id="deleteSelectedBtn"
+                        style="background:none; border:none; font-size:0.8rem; color:#c0392b; cursor:pointer; font-weight:600;">
+                    <i class="bi bi-trash me-1"></i>Delete selected
+                </button> -->
+            </div>
+
+            <div class="d-flex flex-column gap-3" id="cartItemsContainer">
+
+                {% for item in cart_items %}
+            
+                <div class="cart-item-wrap">
+                    <div class="cart-item">
+                        {% for product in products['products'] %}
+                            {% if product['id'] == item.product_id %}
+                                <div class="ci-img-col" style="position:relative;">
+                                    <input type="checkbox"
+                                        class="item-check form-check-input"
+                                        checked
+                                        style="position:absolute; top:10px; left:10px;
+                                                accent-color:var(--primary);
+                                                z-index:2; width:16px; height:16px;">
+                    
+                                    <img src="{{ product['thumbnail'] }}"
+                                        alt="{{ item.product_name }}">
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+            
+                        <div class="ci-details">
+            
+                            <h5 class="ci-title">
+                                {{ item.product_name }}
+                            </h5>
+            
+                            {% if item.product_desc %}
+                                <p class="ci-desc">
+                                    {{ item.product_desc }}
+                                </p>
+                            {% endif %}
+            
+                            <div class="ci-stock">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                In Stock
+                            </div>
+            
+                            <div class="d-flex align-items-center gap-3 flex-wrap mt-1">
+                                <div>
+                                    <p style="font-size:0.72rem;
+                                              color:var(--text-muted);
+                                              margin-bottom:4px;">
+                                        Quantity
+                                    </p>
+            
+                                    <div class="qty-wrap">
+                                        <a href="{{ url_for('decrease_qty', product_id=item.product_id) }}"
+                                        class="qty-btn btn-minus">
+                                        <i class="bi bi-dash"></i>
+                                        </a>
+                                        <input type="number"
+                                               class="qty-input"
+                                               value="{{ item.product_quantity }}"
+                                               min="1"
+                                               max="99">
+                                               <a href="{{ url_for('increase_qty', product_id=item.product_id) }}"
+                                               class="qty-btn btn-plus">
+                                               <i class="bi bi-plus"></i>
+                                               </a>
+                                    </div>
+                                </div>
+                            </div>
+            
+                            <div class="ci-actions">
+                                <a href="{{ url_for('delete_product',product_id=item.product_id) }}" class="ci-action-btn delete-item-btn text-danger">
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+                                </a>
+                                <span style="color:#c5dde5; font-size:0.75rem;">|</span>
+                                <button class="ci-action-btn save">
+                                    <i class="bi bi-heart"></i>
+                                    Save for later
+                                </button>
+                            </div>
+            
+                        </div>
+            
+                        <div class="ci-price-col">
+                            <div class="ci-price-main">
+                                ₹<span class="item-price" data-price="{{ item.product_price }}">{{ item.product_price }}</span>
+                            </div>
+                            <div class="ci-price-mrp">
+                                Price: ₹{{ item.product_price }}
+                            </div>
+                            <div class="ci-price-each">
+                                per unit
+                            </div>
+                        </div>
+            
+                    </div>
+                </div>
+            
+                {% endfor %}
+            
+            </div>
+            <div class="mt-3 text-end">
+                <a href="{{ url_for('products') }}"
+                   style="font-size:0.82rem; color:var(--primary); text-decoration:none; font-weight:500;">
+                    <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+                </a>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="order-summary">
+
+                <h5><i class="bi bi-receipt me-2"></i>Order Summary</h5>
+
+                <div class="summary-row">
+                    <span>Subtotal (<span id="itemCount">0</span> items)</span>
+                    <span>₹<span id="subtotalVal">0</span></span>
+                </div>
+                <div class="summary-row">
+                    <span>Discount</span>
+                    <span class="saving">− ₹<span id="discountVal">0</span></span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Charges</span>
+                    <span class="free">FREE</span>
+                </div>
+                <div class="summary-row">
+                    <span>Platform Fee</span>
+                    <span>₹0</span>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Total Amount</span>
+                    <span>₹<span id="totalVal">0</span></span>
+                </div>
+
+                <div style="font-size:0.78rem; color:#1a7a40; font-weight:600; margin-top:6px;">
+                    🎉 You save ₹<span id="savingVal">0</span> on this order
+                </div>
+
+                <div class="promo-wrap">
+                    <input type="text" class="promo-input" placeholder="Enter promo code">
+                    <button class="promo-btn">Apply</button>
+                </div>
+
+                <button class="btn-checkout">
+                    <i class="bi bi-lock-fill me-1"></i>Proceed to Checkout
+                </button>
+
+                <div class="secure-badge">
+                    <i class="bi bi-shield-check me-1"></i>Safe and Secure Payments
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart">
+        <i class="bi bi-cart-x"></i>
+        <h4>Your cart is empty</h4>
+        <p>Looks like you haven't added anything yet.<br>Start shopping and your items will appear here.</p>
+        <a href="{{ url_for('products') }}" class="btn-shop-now">
+            <i class="bi bi-bag me-1"></i>Shop Now
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        
+        function updateSummary() {
+            let total = 0;
+            let selectedItemCount = 0;
+
+            document.querySelectorAll('.cart-item-wrap').forEach(wrap => {
+                const checkbox = wrap.querySelector('.item-check');
+                if (checkbox && checkbox.checked) {
+                    const priceEl = wrap.querySelector('.item-price');
+                    const qtyInput = wrap.querySelector('.qty-input');
+                    
+                    if (priceEl && qtyInput) {
+                        // REGEX SANITIZATION: Strips out non-numeric noise like currency signs or formatting characters
+                        let rawPrice = priceEl.dataset.price || priceEl.textContent;
+                        let cleanPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, ''));
+                        
+                        const price = !isNaN(cleanPrice) ? cleanPrice : 0;
+                        const qty = parseInt(qtyInput.value) || 1;
+                        
+                        total += price * qty;
+                        selectedItemCount += qty;
+                    }
+                }
+            });
+
+            // Fallback enforcement targets
+            const subtotalNode = document.getElementById('subtotalVal');
+            const totalNode = document.getElementById('totalVal');
+            const countNode = document.getElementById('itemCount');
+
+            if (subtotalNode) subtotalNode.textContent = Math.round(total).toLocaleString('en-IN');
+            if (totalNode) totalNode.textContent = Math.round(total).toLocaleString('en-IN');
+            if (countNode) countNode.textContent = selectedItemCount;
+        }
+
+        // Global Event Delegation listeners
+        document.body.addEventListener('click', function (e) {
+            if (e.target.classList.contains('btn-minus') || e.target.classList.contains('btn-plus')) {
+                const wrap = e.target.closest('.qty-wrap');
+                const input = wrap.querySelector('.qty-input');
+                let val = parseInt(input.value) || 1;
+                
+                if (e.target.classList.contains('btn-minus')) {
+                    val = val > 1 ? val - 1 : 1;
+                } else {
+                    val = val < 99 ? val + 1 : 99;
+                }
+                
+                input.value = val;
+                updateSummary();
+            }
+
+            if (e.target.closest('.delete-item-btn')) {
+                e.target.closest('.cart-item-wrap').remove();
+                updateSummary();
+            }
+        });
+
+        document.body.addEventListener('input', function (e) {
+            if (e.target.classList.contains('qty-input')) {
+                let val = parseInt(e.target.value);
+                if (isNaN(val) || val < 1) e.target.value = 1;
+                if (val > 99) e.target.value = 99;
+                updateSummary();
+            }
+        });
+
+        document.body.addEventListener('change', function (e) {
+            if (e.target.classList.contains('item-check')) {
+                updateSummary();
+            }
+        });
+
+        const selectAllCheckbox = document.getElementById('selectAll');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function () {
+                document.querySelectorAll('.item-check').forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+                updateSummary();
+            });
+        }
+
+        const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+        if (deleteSelectedBtn) {
+            deleteSelectedBtn.addEventListener('click', function () {
+                document.querySelectorAll('.item-check:checked').forEach(checkbox => {
+                    checkbox.closest('.cart-item-wrap').remove();
+                });
+                updateSummary();
+            });
+        }
+
+        // Run calculation sequence
+        updateSummary();
+    });
+</script>
+
+{% endblock %}

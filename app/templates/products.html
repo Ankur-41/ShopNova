@@ -1,0 +1,536 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+    body{
+        background: #f3f3f3;
+    }
+
+    .page-title{
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .sidebar{
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar h5{
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    /* AMAZON PRODUCT CARD */
+    .amazon-product-card{
+        display: flex;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        transition: .3s;
+    }
+
+    .amazon-product-card:hover{
+        box-shadow: 0 5px 20px rgba(0,0,0,.12);
+    }
+
+    /* IMAGE */
+    .amazon-image{
+        width: 300px;
+        min-height: 280px;
+        background: #fafafa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .amazon-image img{
+        width: 100%;
+        height: 230px;
+        object-fit: contain;
+    }
+
+    /* DETAILS */
+    .amazon-details{
+        flex: 1;
+        padding: 25px;
+    }
+
+    .amazon-title{
+        font-size: 1.6rem;
+        font-weight: 500;
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    .amazon-rating{
+        color: #ff9900;
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+
+    .review-text{
+        color: #007185;
+    }
+
+    .bought-text{
+        color: #565959;
+        font-size: 1rem;
+        margin-bottom: 12px;
+    }
+
+    /* PRICE */
+    .amazon-price{
+        margin-bottom: 12px;
+    }
+
+    .new-price{
+        font-size: 2rem;
+        font-weight: 500;
+    }
+
+    .old-price{
+        text-decoration: line-through;
+        color: #565959;
+        margin-left: 10px;
+        font-size: 1rem;
+    }
+
+    .discount-text{
+        color: #cc0c39;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .delivery-text{
+        font-size: 1rem;
+        margin-bottom: 18px;
+    }
+
+    .delivery-text strong{
+        font-weight: 700;
+    }
+
+    .amazon-btn{
+        background: #ffd814;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 45px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .amazon-btn:hover{
+        background: #f7ca00;
+    }
+
+    /* ───────── RESPONSIVE PRODUCT PAGE ───────── */
+@media (max-width: 992px) {
+
+    .col-lg-9 {
+        width: 100%;
+    }
+
+    .amazon-product-card {
+        flex-direction: column;
+        border-radius: 12px;
+    }
+
+    .amazon-image {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .amazon-image img {
+        width: 100%;
+        max-width: 250px;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .amazon-details {
+        padding: 18px;
+    }
+
+    .amazon-title {
+        font-size: 1.2rem;
+        line-height: 1.4;
+    }
+
+    .product-description {
+        font-size: 0.9rem;
+    }
+
+    .new-price {
+        font-size: 1.5rem;
+    }
+
+    .old-price {
+        font-size: 0.9rem;
+        display: block;
+        margin-left: 0;
+        margin-top: 4px;
+    }
+
+    .discount-text {
+        display: inline-block;
+        margin-left: 0;
+        margin-top: 5px;
+        font-size: 0.9rem;
+    }
+
+    .delivery-text {
+        font-size: 0.9rem;
+    }
+
+    .amazon-btn {
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+        display: block;
+        font-size: 0.95rem;
+    }
+}
+
+/* Extra small screens like S20 Ultra, iPhone 14 Pro Max */
+@media (max-width: 576px) {
+
+    .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+    }
+
+    .amazon-product-card {
+        border-radius: 10px;
+    }
+
+    .amazon-image {
+        padding: 15px;
+    }
+
+    .amazon-image img {
+        max-width: 200px;
+    }
+
+    .amazon-details {
+        padding: 14px;
+    }
+
+    .amazon-title {
+        font-size: 1rem;
+    }
+
+    .amazon-rating,
+    .bought-text,
+    .delivery-text {
+        font-size: 0.85rem;
+    }
+
+    .new-price {
+        font-size: 1.3rem;
+    }
+
+    .amazon-btn {
+        font-size: 0.9rem;
+        padding: 10px;
+    }
+}
+
+
+
+</style>
+
+
+<div class="container py-5">
+
+    <h2 class="page-title">
+        Results
+    </h2>
+
+    <p class="text-muted mb-4">
+        Check each product page for other buying options.
+    </p>
+
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <!-- <div class="col-lg-3 mb-4">
+
+            <div class="sidebar">
+
+                <h5>Categories</h5>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="catElectronics">
+
+                    <label class="form-check-label"
+                           for="catElectronics">
+                        Electronics
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="catFashion">
+
+                    <label class="form-check-label"
+                           for="catFashion">
+                        Fashion
+                    </label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="catHome">
+
+                    <label class="form-check-label"
+                           for="catHome">
+                        Home
+                    </label>
+                </div>
+
+                <hr>
+
+                <h5>Price</h5>
+
+                <input type="range"
+                       class="form-range">
+
+            </div>
+
+        </div> -->
+
+        <!-- PRODUCTS -->
+        <div class="col-lg-9">
+
+            <div class="d-flex flex-column gap-3">
+                {% if category %}
+                    {% set counter = namespace(value=0) %}
+                    {% for product in products['products'] %}
+                        {% if product['category'] == category %}
+                            {% set counter.value = counter.value + 1 %}
+                        {% else %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if counter.value > 0 %}
+                        {% for product in products['products'] %}
+                            {% if product['category'] == category %}
+                            {% set original_price =
+                                product['price'] * 85
+                            %}
+
+                            {% set discounted_price =
+                                original_price *
+                                (1 - product['discountPercentage'] / 100)
+                            %}
+
+                            <div class="amazon-product-card">
+
+                                <!-- IMAGE -->
+                                <div class="amazon-image">
+
+                                    <img src="{{ product['thumbnail'] }}"
+                                        alt="{{ product['title'] }}">
+
+                                </div>
+
+                                <!-- DETAILS -->
+                                <div class="amazon-details">
+
+                                    <h4 class="amazon-title">
+                                        {{ product['title'] }}
+                                    </h4>
+                                    <!-- Description -->
+                                    <p class="product-description">
+                                        {{ product['description'][:120] }}...
+                                    </p>
+
+
+                                    <div class="amazon-rating">
+
+                                        {{ product['rating'] }}
+
+                                        ★★★★☆
+
+                                        <span class="review-text">
+                                            ({{ product['stock'] * 12 }})
+                                        </span>
+
+                                    </div>
+
+                                    <p class="bought-text">
+                                        {{ product['stock'] }}+
+                                        bought in past month
+                                    </p>
+
+                                    <!-- PRICE -->
+                                    <div class="amazon-price">
+
+                                        <span class="new-price">
+                                            ₹{{ discounted_price | round(0) }}
+                                        </span>
+
+                                        <span class="old-price">
+                                            ₹{{ original_price | round(0) }}
+                                        </span>
+
+                                        <span class="discount-text">
+                                            ({{ product['discountPercentage'] | round(0) }}% off)
+                                        </span>
+
+                                    </div>
+
+                                    <p class="delivery-text">
+
+                                        FREE delivery
+                                        <strong>Tomorrow</strong>
+
+                                    </p>
+
+                                    <a href="{{ url_for('add_to_cart',product_id=product.id)}}" class="amazon-btn">
+                                        Add to cart
+                                    </a>
+
+                                </div>
+
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                            
+                                <div class="text-center py-5 my-5">
+
+                                    <img src="https://cdn-icons-png.flaticon.com/512/6134/6134065.png"
+                                        alt="Product Not Found"
+                                        width="180"
+                                        class="mb-4">
+                                
+                                    <h2 class="fw-bold text-dark">
+                                        Product Not Found
+                                    </h2>
+                                
+                                    <p class="text-muted mb-4">
+                                        Sorry, we couldn't find the product you're looking for.
+                                    </p>
+                                
+                                    <a href="{{ url_for('home') }}"
+                                    class="btn btn-warning px-4 py-2 fw-bold rounded-pill">
+                                        Continue Shopping
+                                    </a>
+                                
+                                </div>
+
+                        {% endif %}
+                    {% else %}
+                        {% for product in products['products'] %}
+                        {% set original_price =
+                            product['price'] * 85
+                        %}
+
+                        {% set discounted_price =
+                            original_price *
+                            (1 - product['discountPercentage'] / 100)
+                        %}
+
+                        <div class="amazon-product-card">
+
+                            <!-- IMAGE -->
+                            <div class="amazon-image">
+
+                                <img src="{{ product['thumbnail'] }}"
+                                    alt="{{ product['title'] }}">
+
+                            </div>
+
+                            <!-- DETAILS -->
+                            <div class="amazon-details">
+
+                                <h4 class="amazon-title">
+                                    {{ product['title'] }}
+                                </h4>
+                                <!-- Description -->
+                                <p class="product-description">
+                                    {{ product['description'][:120] }}...
+                                </p>
+
+
+                                <div class="amazon-rating">
+
+                                    {{ product['rating'] }}
+
+                                    ★★★★☆
+
+                                    <span class="review-text">
+                                        ({{ product['stock'] * 12 }})
+                                    </span>
+
+                                </div>
+
+                                <p class="bought-text">
+                                    {{ product['stock'] }}+
+                                    bought in past month
+                                </p>
+
+                                <!-- PRICE -->
+                                <div class="amazon-price">
+
+                                    <span class="new-price">
+                                        ₹{{ discounted_price | round(0) }}
+                                    </span>
+
+                                    <span class="old-price">
+                                        ₹{{ original_price | round(0) }}
+                                    </span>
+
+                                    <span class="discount-text">
+                                        ({{ product['discountPercentage'] | round(0) }}% off)
+                                    </span>
+
+                                </div>
+
+                                <p class="delivery-text">
+
+                                    FREE delivery
+                                    <strong>Tomorrow</strong>
+
+                                </p>
+
+                                <a href="{{ url_for('add_to_cart',product_id=product.id)}}" class="amazon-btn">
+                                    Add to cart
+                                </a>
+
+                            </div>
+
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+
+                
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
